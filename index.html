@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blob Resource Bundler</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #eee; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #1e1e1e; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 400px; text-align: center; }
+        h2 { margin-top: 0; color: #4caf50; }
+        input, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: none; box-sizing: border-box; }
+        input[type="text"] { background: #2a2a2a; color: white; border: 1px solid #333; }
+        input[type="file"] { background: #2a2a2a; color: #888; cursor: pointer; }
+        button { background: #4caf50; color: white; font-weight: bold; cursor: pointer; transition: opacity 0.2s; }
+        button:hover { opacity: 0.9; }
+        .status { font-size: 0.85rem; color: #888; margin-top: 10px; min-height: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Blob Generator</h2>
+    
+    <label>Import from URL</label>
+    <input type="text" id="urlInput" placeholder="https://example.com">
+    
+    <label>Or Upload File</label>
+    <input type="file" id="fileInput" accept=".html">
+    
+    <button id="generateBtn">Generate & Launch</button>
+    <div class="status" id="status">Ready</div>
+</div>
+
+<script>
+    const status = document.getElementById('status');
+
+    async function toBlobURL(content) {
+        const blob = new Blob([content], { type: 'text/html' });
+        return URL.createObjectURL(blob);
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+        const urlValue = document.getElementById('urlInput').value;
+        const fileFile = document.getElementById('fileInput').files[0];
+
+        if (fileFile) {
+            // Handle Local File
+            status.textContent = "Reading file...";
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const blobUrl = await toBlobURL(e.target.result);
+                window.open(blobUrl, '_blank');
+                status.textContent = "Launched from file!";
+            };
+            reader.readAsText(fileFile);
+        } else if (urlValue) {
+            // Handle URL
+            status.textContent = "Fetching URL content...";
+            try {
+                const response = await fetch(urlValue);
+                const html = await response.text();
+                const blobUrl = await toBlobURL(html);
+                window.open(blobUrl, '_blank');
+                status.textContent = "Launched from URL!";
+            } catch (err) {
+                status.textContent = "Error: Cross-Origin (CORS) blocked.";
+            }
+        } else {
+            status.textContent = "Please provide a URL or File.";
+        }
+    });
+</script>
+
+</body>e
+</html>
